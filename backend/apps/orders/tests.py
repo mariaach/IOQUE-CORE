@@ -492,6 +492,67 @@ class WebhookTests(APITestCase):
         self.assertIsNotNone(order.paid_at)
 
 
+class OrderHardeningTests(APITestCase):
+    """Regresiones de endurecimiento de entrada y de fugas de información."""
+
+    def _new_order(self, **product_kwargs):
+        product = make_product(**product_kwargs)
+        resp = self.client.post(
+            "/api/orders/",
+            {"items": [{"product_id": product.id, "quantity": 1}]},
+            format="json",
+        )
+        self.assertEqual(resp.status_code, status.HTTP_201_CREATED)
+        return product, resp
+
+    def test_rejects_too_many_items(self):
+        product = make_product()
+        items = [{"product_id": product.id, "quantity": 1} for _ in range(51)]
+        resp = self.client.post("/api/orders/", {"items": items}, format="json")
+        self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_rejects_excessive_quantity(self):
+        product = make_product(stock=1000)
+        resp = self.client.post(
+            "/api/orders/",
+            {"items": [{"product_id": product.id, "quantity": 101}]},
+            format="json",
+        )
+        self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_paid_order_cannot_create_a_new_payment(self):
+        _product, order_resp = self._new_order()
+        order = Order.objects.get(order_number=order_resp.data["order_number"])
+        order.status = Order.Status.PAID
+        order.save(update_fields=["status", "updated_at"])
+
+        resp = self.client.post(
+            f"/api/orders/{order.order_number}/payment/nequi/",
+            HTTP_X_ORDER_TOKEN=order_token(order_resp),
+        )
+
+        self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(PaymentTransaction.objects.filter(order=order).exists())
+
+    def test_provider_error_detail_is_not_returned(self):
+        from apps.payments.providers import PaymentProviderError
+
+        _product, order_resp = self._new_order()
+        order_number = order_resp.data["order_number"]
+
+        with mock.patch("apps.orders.services.get_payment_provider") as provider:
+            provider.return_value.generate_payment_qr.side_effect = PaymentProviderError(
+                "DETALLE-INTERNO-DEL-PROVEEDOR", code="TEST"
+            )
+            resp = self.client.post(
+                f"/api/orders/{order_number}/payment/nequi/",
+                HTTP_X_ORDER_TOKEN=order_token(order_resp),
+            )
+
+        self.assertEqual(resp.status_code, status.HTTP_502_BAD_GATEWAY)
+        self.assertNotIn(b"DETALLE-INTERNO-DEL-PROVEEDOR", resp.content)
+
+
 def OrderService_create():
     from apps.orders.services import OrderService
 

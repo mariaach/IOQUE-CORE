@@ -126,6 +126,20 @@ class OrderService:
 
     @staticmethod
     def create_payment(order: Order) -> PaymentTransaction:
+        # No permitir generar nuevos cobros sobre pedidos ya cerrados o pagados:
+        # evita dobles cobros y transacciones huérfanas.
+        if order.status in {
+            Order.Status.PAID,
+            Order.Status.COMPLETED,
+            Order.Status.REFUNDED,
+            Order.Status.CANCELLED,
+        }:
+            raise OrderValidationError(
+                "El pedido no admite un nuevo pago en su estado actual."
+            )
+        if order.total <= 0:
+            raise OrderValidationError("El total del pedido debe ser mayor que cero.")
+
         provider = get_payment_provider()
 
         pending = order.payment_transactions.filter(

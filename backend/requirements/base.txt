@@ -1,12 +1,16 @@
-Django>=5.2,<5.3
+# Versiones mínimas con los parches de seguridad conocidos de cada línea.
+# Django 5.2 es LTS; se permite cualquier parche 5.2.x posterior.
+Django>=5.2.6,<5.3
 djangorestframework>=3.16,<3.17
 django-cors-headers>=4.6,<4.7
 django-filter>=25.1,<25.2
-Pillow>=11.1
+# Pillow 11.3.0 corrige CVE-2025-48379 (desbordamiento en imágenes DDS).
+Pillow>=11.3.0
 django-imagekit>=5.1
 drf-spectacular>=0.28,<0.29
-psycopg2-binary>=2.9,<2.10
+psycopg2-binary>=2.9.10,<2.10
 python-dotenv>=1.1,<1.2
 gunicorn>=23.0,<24.0
-django-storages[boto3]>=1.14
-requests>=2.31,<3.0
+django-storages[boto3]>=1.14.4
+# requests 2.32.4 corrige CVE-2024-35195 y CVE-2024-47081.
+requests>=2.32.4,<3.0

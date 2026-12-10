@@ -7,6 +7,26 @@
 const STORAGE_LANG_KEY = 'ioque-lang';
 const API_ENDPOINT = '/api/contact/widget/';
 
+/* El contenido del widget llega del admin/API. Se escapa antes de insertarlo
+   con innerHTML para evitar XSS almacenado dentro del Shadow DOM. */
+function escapeHtml(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/* Solo permite URLs http(s) absolutas o rutas relativas del mismo sitio. */
+function safeUrl(value) {
+  const url = String(value == null ? '' : value).trim();
+  if (/^https?:\/\//i.test(url) || /^\/(?!\/)/.test(url)) {
+    return escapeHtml(url);
+  }
+  return '';
+}
+
 /* ── SVG icons ───────────────────────────── */
 const ICONS = {
   whatsapp: `<svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M19.05 4.91A9.82 9.82 0 0 0 12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01zm-7.01 15.24c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.01 4.54-3.69 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.7-.8-.23-.08-.39-.12-.56.12-.17.24-.64.8-.78.96-.14.16-.28.18-.53.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.44.12-.15.16-.25.24-.42.08-.17.04-.31-.02-.43-.06-.12-.56-1.35-.77-1.85-.2-.49-.4-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.44.06-.67.31-.23.25-.87.85-.87 2.08 0 1.22.89 2.4 1.02 2.57.13.17 1.75 2.68 4.25 3.76.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.1-.22-.16-.47-.28z"/></svg>`,
@@ -137,12 +157,13 @@ class WhatsAppWidget extends HTMLElement {
     if (!cfg || !cfg.translations) return defaults;
     const t = cfg.translations.find(x => x.language === lang);
     if (!t) return defaults;
+    // Los textos vienen del admin y se insertan con innerHTML: se escapan.
     return {
       ...defaults,
-      title: t.form_title || defaults.title,
-      subtitle: t.welcome_message || defaults.subtitle,
-      submit: t.submit_button_text || defaults.submit,
-      privacy: t.privacy_policy_text || defaults.privacy,
+      title: escapeHtml(t.form_title || defaults.title),
+      subtitle: escapeHtml(t.welcome_message || defaults.subtitle),
+      submit: escapeHtml(t.submit_button_text || defaults.submit),
+      privacy: escapeHtml(t.privacy_policy_text || defaults.privacy),
     };
   }
 
@@ -192,8 +213,9 @@ class WhatsAppWidget extends HTMLElement {
     const cfg = this._config;
     if (!cfg) return;
 
-    /* Set CSS custom properties */
-    const color = cfg.theme_color || '#25D366';
+    /* Set CSS custom properties (solo colores hex válidos) */
+    const rawColor = String(cfg.theme_color || '');
+    const color = /^#[0-9a-fA-F]{3,8}$/.test(rawColor) ? rawColor : '#25D366';
     const darker = this._darken(color, 25);
     this.style.setProperty('--wa-color', color);
     this.style.setProperty('--wa-color-dark', darker);
@@ -246,8 +268,9 @@ class WhatsAppWidget extends HTMLElement {
       return card;
     }
 
-    const logo = cfg.logo_url
-      ? `<img src="${cfg.logo_url}" alt="${cfg.company_name || ''}" loading="lazy">`
+    const logoUrl = safeUrl(cfg.logo_url);
+    const logo = logoUrl
+      ? `<img src="${logoUrl}" alt="${escapeHtml(cfg.company_name || '')}" loading="lazy">`
       : ICONS.store;
 
     const phoneField = cfg.show_phone_field !== false;
@@ -258,7 +281,7 @@ class WhatsAppWidget extends HTMLElement {
         <div class="header-brand">
           <div class="avatar">${logo}</div>
           <div class="header-text">
-            <span class="company-name">${cfg.company_name || 'IOQUE'}</span>
+            <span class="company-name">${escapeHtml(cfg.company_name || 'IOQUE')}</span>
             <span class="status">
               <span class="status-dot"></span>
               ${t.online}
@@ -337,8 +360,8 @@ class WhatsAppWidget extends HTMLElement {
             <div class="checkbox-label-group">
               <label for="wa-privacy">${t.privacy}</label>
               ${
-                cfg.privacy_policy_url
-                  ? `<a href="${cfg.privacy_policy_url}" target="_blank" rel="noopener" class="privacy-link">Leer políticas</a>`
+                safeUrl(cfg.privacy_policy_url)
+                  ? `<a href="${safeUrl(cfg.privacy_policy_url)}" target="_blank" rel="noopener noreferrer" class="privacy-link">Leer políticas</a>`
                   : ''
               }
             </div>
@@ -353,7 +376,7 @@ class WhatsAppWidget extends HTMLElement {
       </div>
 
       <footer class="footer">
-        ${t.title} · ${cfg.company_name || 'IOQUE'}
+        ${escapeHtml(t.title)} · ${escapeHtml(cfg.company_name || 'IOQUE')}
       </footer>
     `;
 

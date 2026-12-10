@@ -33,6 +33,14 @@ if not DEBUG and SECRET_KEY in _INSECURE_KEYS:
         "Define DJANGO_SECRET_KEY en las variables de entorno."
     )
 
+# Una clave corta es trivial de romper por fuerza bruta si se filtra. 32
+# caracteres es el mínimo recomendado para claves derivadas de token_urlsafe.
+if not DEBUG and len(SECRET_KEY) < 32:
+    raise RuntimeError(
+        "DJANGO_SECRET_KEY demasiado corta para producción (mínimo 32 caracteres). "
+        'Genera una con: python -c "import secrets; print(secrets.token_urlsafe(50))"'
+    )
+
 if not DEBUG:
     SECURE_SSL_REDIRECT = os.getenv("SECURE_SSL_REDIRECT", "True").lower() in ("true", "1", "yes")
     SECURE_HSTS_SECONDS = int(os.getenv("SECURE_HSTS_SECONDS", "31536000"))  # 1 year
@@ -40,6 +48,32 @@ if not DEBUG:
     SECURE_HSTS_PRELOAD = True
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+
+# Cabeceras de seguridad que Django aplica también cuando la petición no pasa
+# por nginx (por ejemplo, en pruebas o si se expone gunicorn directamente).
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
+X_FRAME_OPTIONS = "DENY"
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+
+# Evita que una contraseña de base de datos débil o ausente pase inadvertida
+# en producción. En local se conserva un valor por defecto cómodo.
+_INSECURE_DB_PASSWORDS = frozenset({
+    "",
+    "ioque_secret_password",
+    "postgres",
+    "password",
+    "changeme",
+})
+_DB_PASSWORD = os.getenv("POSTGRES_PASSWORD")
+if not DEBUG and _DB_PASSWORD in _INSECURE_DB_PASSWORDS:
+    raise RuntimeError(
+        "POSTGRES_PASSWORD insegura o ausente en producción. "
+        "Define una contraseña fuerte en las variables de entorno."
+    )
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -104,7 +138,7 @@ DATABASES = {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": os.getenv("POSTGRES_DB", "ioque_catalog"),
         "USER": os.getenv("POSTGRES_USER", "ioque"),
-        "PASSWORD": os.getenv("POSTGRES_PASSWORD", "ioque_secret_password"),
+        "PASSWORD": _DB_PASSWORD or "ioque_secret_password",
         "HOST": os.getenv("POSTGRES_HOST", "localhost"),
         "PORT": os.getenv("POSTGRES_PORT", "5432"),
         "CONN_MAX_AGE": int(os.getenv("DB_CONN_MAX_AGE", "600")),
@@ -219,6 +253,9 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "anon": os.getenv("DRF_THROTTLE_ANON", "60/minute"),
         "user": os.getenv("DRF_THROTTLE_USER", "120/minute"),
+        # Límite específico para webhooks de pago, configurado por vista con
+        # ScopedRateThrottle. La creación de pedidos usa el límite "anon".
+        "payments": os.getenv("DRF_THROTTLE_PAYMENTS", "30/minute"),
     },
 }
 

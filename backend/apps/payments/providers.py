@@ -160,10 +160,14 @@ class NequiDynamicProvider(PaymentProvider):
             }
         except Exception as exc:
             transaction.status = transaction.Status.ERROR
-            transaction.failure_reason = str(exc)
+            # No persistir la respuesta cruda del proveedor: puede contener
+            # identificadores internos y se expone por la API.
+            transaction.failure_reason = "No fue posible generar el QR de pago con Nequi."
             transaction.save(update_fields=["status", "failure_reason", "updated_at"])
             logger.exception("Nequi dynamic QR generation failed for %s", reference)
-            raise PaymentProviderError(str(exc), code="NEQUI_ERROR")
+            raise PaymentProviderError(
+                "No fue posible generar el pago con Nequi.", code="NEQUI_ERROR"
+            ) from exc
 
     def get_payment_status(self, transaction):
         from . import nequi as nequi_client
@@ -172,9 +176,12 @@ class NequiDynamicProvider(PaymentProvider):
             return transaction.status, {}
         try:
             data = nequi_client.check_payment_status(transaction.provider_transaction_id)
-        except Exception as exc:
-            transaction.failure_reason = str(exc)
+        except Exception:
+            transaction.failure_reason = "No fue posible consultar el estado del pago."
             transaction.save(update_fields=["failure_reason", "updated_at"])
+            logger.exception(
+                "Nequi status check failed for %s", transaction.provider_reference
+            )
             return transaction.status, {}
         return transaction.status, data
 

@@ -33,8 +33,16 @@ class OrderSerializer(serializers.ModelSerializer):
         return make_order_token(obj)
 
 
+MAX_ORDER_ITEMS = 50
+MAX_ITEM_QUANTITY = 100
+
+
 class OrderCreateSerializer(serializers.Serializer):
-    items = serializers.ListField(child=serializers.DictField())
+    items = serializers.ListField(
+        child=serializers.DictField(),
+        max_length=MAX_ORDER_ITEMS,
+        error_messages={"max_length": f"El pedido no puede tener más de {MAX_ORDER_ITEMS} artículos."},
+    )
     customer_name = serializers.CharField(max_length=255, required=False, allow_blank=True, default="")
     customer_email = serializers.EmailField(required=False, allow_blank=True, default="")
     customer_phone = serializers.CharField(max_length=20, required=False, allow_blank=True, default="")
@@ -54,17 +62,23 @@ class OrderCreateSerializer(serializers.Serializer):
                 raise serializers.ValidationError("product_id inválido")
             if not isinstance(item.get("quantity"), int) or item.get("quantity") <= 0:
                 raise serializers.ValidationError("quantity inválido")
+            if item["quantity"] > MAX_ITEM_QUANTITY:
+                raise serializers.ValidationError(
+                    f"La cantidad por artículo no puede superar {MAX_ITEM_QUANTITY}."
+                )
         return value
 
 
 class PaymentTransactionSerializer(serializers.ModelSerializer):
     class Meta:
         model = PaymentTransaction
+        # ``failure_reason`` y ``raw_response`` son datos internos del
+        # proveedor: no deben exponerse en la API pública.
         fields = [
             "id", "provider", "payment_method", "amount", "currency",
             "status", "provider_transaction_id", "provider_reference",
             "qr_code", "qr_payload", "expires_at", "paid_at",
-            "failure_reason", "created_at", "updated_at",
+            "created_at", "updated_at",
         ]
         read_only_fields = fields
 
