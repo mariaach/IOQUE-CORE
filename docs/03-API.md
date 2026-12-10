@@ -9,7 +9,8 @@ http://localhost/api/
 ## Autenticación
 
 La API de catálogo es **pública y de solo lectura** (`AllowAny`). No requiere
-token para consultar productos, categorías ni el widget de contacto.
+token para consultar productos, categorías, el widget de contacto ni las
+estadísticas del contador de visitas.
 
 La escritura de datos (crear/editar productos, categorías, etc.) se realiza
 desde el **panel de administración de Django** (`/admin/`), que usa autenticación
@@ -132,6 +133,48 @@ Busca productos por nombre.
 **Parámetros query:**
 - `q`: Término de búsqueda (requerido)
 - `language`: Idioma (opcional, default: es)
+
+### Analítica de visitas
+
+#### GET /api/analytics/visitors/
+
+Estadísticas públicas de solo lectura del contador del footer. No admite otros
+métodos HTTP.
+
+**Respuesta:**
+```json
+{
+  "total_visits": 12845,
+  "today_visits": 128,
+  "online_visitors": 3,
+  "countries_count": 18,
+  "top_countries": [
+    {
+      "code": "CO",
+      "name": "Colombia",
+      "visits": 8420,
+      "percentage": 65.55
+    },
+    {
+      "code": "US",
+      "name": "Estados Unidos",
+      "visits": 2110,
+      "percentage": 16.42
+    }
+  ]
+}
+```
+
+- `total_visits`: visitas/sesiones históricas.
+- `today_visits`: visitas iniciadas hoy en la zona horaria de Django.
+- `online_visitors`: visitantes con actividad en los últimos minutos.
+- `countries_count`: países distintos con visitas identificadas.
+- `top_countries`: cinco países con más visitas. El porcentaje se calcula sobre
+  las visitas con país identificado; `UNKNOWN` se excluye.
+
+La respuesta se cachea durante `ANALYTICS_CACHE_SECONDS` (30 por defecto).
+Detalles de privacidad y despliegue en
+[`08-ContadorVisitas.md`](08-ContadorVisitas.md).
 
 ## Documentación Swagger
 

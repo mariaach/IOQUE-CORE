@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="stylesheet" href="/static/whatsapp-widget/widget.css">
-  <link rel="stylesheet" href="/static/css/style.css?v=13">
+  <link rel="stylesheet" href="/static/css/style.css?v=19">
 </head>
 <body>
 
@@ -412,51 +412,218 @@
 
 <!-- FOOTER -->
 <footer id="contacto" class="footer">
-  <div class="container">
-    <div class="footer-grid">
-      <div>
-        <div class="footer-brand">IOQUE</div>
+  <div class="footer-leather" aria-hidden="true"></div>
+  <div class="container footer-inner">
+    <div class="footer-main">
+      <section class="footer-col footer-brand-zone" aria-label="Identidad IOQUE">
+        <a href="#hero" class="footer-logo" aria-label="IOQUE Artesanías">
+          <span class="footer-logo-mark">IO</span>
+          <span class="footer-logo-word">
+            <span class="footer-brand">IOQUE</span>
+            <span class="footer-brand-sub">Artesanías</span>
+          </span>
+        </a>
+        <p class="footer-identity" data-i18n="footer_identity">Hecho a mano con identidad</p>
         <p class="footer-text" data-i18n="footer_desc">Artesanía en cuero. Hecho a mano desde Colombia.</p>
-        <p class="footer-tagline" data-i18n="hero_tagline">"El lazo que nos une"</p>
-      </div>
-      <div>
-        <h4 class="footer-heading" data-i18n="footer_nav">Navegación</h4>
-        <ul class="footer-links">
-          <li><a href="#hero" data-i18n="footer_inicio">Inicio</a></li>
-          <li><a href="#esencia" data-i18n="nav_esencia">Esencia</a></li>
-          <li><a href="#catalogo" data-i18n="nav_catalogo">Catálogo</a></li>
-          <li><a href="#historias" data-i18n="nav_historias">Historias</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4 class="footer-heading" data-i18n="footer_redes">Redes</h4>
+        <h4 class="footer-col-title footer-col-title--follow" data-i18n="footer_follow">Síguenos</h4>
         <div class="footer-social">
-          <a href="https://www.instagram.com/ioqueartesanias/" target="_blank" title="Instagram" onmouseover="this.style.borderColor='#E4405F';this.style.color='#E4405F'" onmouseout="this.style.borderColor='';this.style.color=''"><i class="fa-brands fa-instagram"></i></a>
-          <a href="https://youtube.com/@ioqueartesanias" target="_blank" title="YouTube" onmouseover="this.style.borderColor='#FF0000';this.style.color='#FF0000'" onmouseout="this.style.borderColor='';this.style.color=''"><i class="fa-brands fa-youtube"></i></a>
-          <a href="https://www.tiktok.com/@ioqueartesanias" target="_blank" title="TikTok" onmouseover="this.style.borderColor='#fff';this.style.color='#fff'" onmouseout="this.style.borderColor='';this.style.color=''"><i class="fa-brands fa-tiktok"></i></a>
-          <a href="https://www.facebook.com/people/IOQUE-Artesanias/61581278192834/" target="_blank" title="Facebook" onmouseover="this.style.borderColor='#1877F2';this.style.color='#1877F2'" onmouseout="this.style.borderColor='';this.style.color=''"><i class="fa-brands fa-facebook"></i></a>
+          <a href="https://www.instagram.com/ioqueartesanias/" target="_blank" rel="noopener" title="Instagram" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+          <a href="https://www.facebook.com/people/IOQUE-Artesanias/61581278192834/" target="_blank" rel="noopener" title="Facebook" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
+          <a href="https://www.tiktok.com/@ioqueartesanias" target="_blank" rel="noopener" title="TikTok" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+          <a href="https://youtube.com/@ioqueartesanias" target="_blank" rel="noopener" title="YouTube" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
         </div>
-      </div>
-      <div>
-        <h4 class="footer-heading" data-i18n="footer_contacto">Contacto</h4>
-        <ul class="footer-links">
-          <li><a href="mailto:ioqueartesanias@gmail.com" style="color:var(--muted);font-size:var(--text-sm);text-decoration:none;">ioqueartesanias@gmail.com</a></li>
-          <li><a href="tel:+573177695006" style="color:var(--muted);font-size:var(--text-sm);text-decoration:none;">+57 317 7695006</a></li>
+      </section>
+
+      <section class="footer-col footer-contact-zone" aria-label="Contacto">
+        <h4 class="footer-col-title" data-i18n="footer_contacto">Contáctanos</h4>
+        <ul class="footer-contact-list">
+          <li>
+            <a href="https://wa.me/573177695006" target="_blank" rel="noopener" aria-label="WhatsApp +57 317 7695006">
+              <span class="footer-contact-icon" aria-hidden="true"><i class="fa-brands fa-whatsapp"></i></span>
+              <span class="footer-contact-text">+57 317 7695006</span>
+            </a>
+          </li>
+          <li>
+            <a href="mailto:ioqueartesanias@gmail.com">
+              <span class="footer-contact-icon" aria-hidden="true"><i class="fa-regular fa-envelope"></i></span>
+              <span class="footer-contact-text footer-contact-email">ioqueartesanias@gmail.com</span>
+            </a>
+          </li>
+          <li>
+            <span class="footer-location">
+              <span class="footer-contact-icon" aria-hidden="true"><i class="fa-solid fa-location-dot"></i></span>
+              <span class="footer-contact-text" data-i18n="footer_location">Pasto, Colombia</span>
+            </span>
+          </li>
         </ul>
-        <h4 class="footer-heading" data-i18n="footer_pagos" style="margin-top:var(--space-8);">Pagos</h4>
-        <div class="footer-payment">
-          <span>Nequi</span>
+        <div class="footer-payment-line">
+          <span class="footer-contact-icon" aria-hidden="true"><i class="fa-solid fa-credit-card"></i></span>
+          <span class="footer-payment-body">
+            <span class="footer-payment-label" data-i18n="footer_pagos">Métodos de pago</span>
+            <span class="footer-payment-methods">
+              <span class="footer-payment-chip">Nequi</span>
+            </span>
+          </span>
         </div>
-      </div>
+      </section>
+
+      <section class="footer-col footer-community-zone" aria-label="Estadísticas y países">
+        <h4 class="footer-col-title" data-i18n="visitor_caption">Nuestra comunidad</h4>
+        <div class="visitor-counter" id="visitor-counter" data-state="loading" aria-live="polite" aria-busy="true">
+          <div class="visitor-stat">
+            <span class="visitor-icon" aria-hidden="true"><i class="fa-solid fa-eye"></i></span>
+            <span class="visitor-stat-body">
+              <span class="visitor-label" data-i18n="visitor_total">Visitas totales</span>
+              <span class="visitor-value" id="visitor-total">&mdash;</span>
+            </span>
+          </div>
+          <div class="visitor-stat">
+            <span class="visitor-icon" aria-hidden="true"><i class="fa-solid fa-users"></i></span>
+            <span class="visitor-stat-body">
+              <span class="visitor-label" data-i18n="visitor_today">Visitas hoy</span>
+              <span class="visitor-value" id="visitor-today">&mdash;</span>
+            </span>
+          </div>
+          <div class="visitor-stat">
+            <span class="visitor-icon" aria-hidden="true"><i class="fa-solid fa-globe"></i></span>
+            <span class="visitor-stat-body">
+              <span class="visitor-label" data-i18n="visitor_countries" title="Países registrados">Países</span>
+              <span class="visitor-value" id="visitor-countries">&mdash;</span>
+            </span>
+          </div>
+          <div class="visitor-stat visitor-stat--online">
+            <span class="visitor-online-dot" aria-hidden="true"></span>
+            <span class="visitor-stat-body">
+              <span class="visitor-label" data-i18n="visitor_online">En línea</span>
+              <span class="visitor-value visitor-value--online"><span id="visitor-online"></span></span>
+            </span>
+          </div>
+        </div>
+
+        <h4 class="footer-col-title footer-col-title--sub" data-i18n="countries_title">Top 5 países</h4>
+        <ol class="country-list" id="country-list" data-state="loading"></ol>
+        <p class="country-empty" id="country-empty" data-i18n="countries_empty" hidden>Esperando primeras visitas internacionales</p>
+      </section>
     </div>
+
     <div class="footer-bottom">
-      <p class="footer-copy" data-i18n="footer_copy">&copy; 2026 IOQUE · Hecho a mano</p>
+      <p class="footer-copy" data-i18n="footer_copy">&copy; 2026 IOQUE Artesanías · Hecho a mano.</p>
+      <p class="footer-bottom-location" data-i18n="footer_location_bottom">Pasto - Colombia</p>
       <div class="footer-legal">
-        <span data-i18n="footer_terminos">Términos</span><span data-i18n="footer_privacidad">Privacidad</span><span data-i18n="footer_envios">Envíos</span>
+        <button type="button" class="footer-legal-link" data-legal="terminos" data-i18n="footer_terminos" aria-haspopup="dialog" onclick="openLegalModal('terminos')">Términos y condiciones</button>
+        <button type="button" class="footer-legal-link" data-legal="privacidad" data-i18n="footer_privacidad" aria-haspopup="dialog" onclick="openLegalModal('privacidad')">Política de privacidad</button>
+        <button type="button" class="footer-legal-link" data-legal="faq" data-i18n="footer_faq" aria-haspopup="dialog" onclick="openLegalModal('faq')">Preguntas frecuentes</button>
       </div>
     </div>
   </div>
 </footer>
+
+<!-- LEGAL CONTENT -->
+<template id="legal-content-terminos">
+  <p class="legal-modal-meta">Documento aplicable a Colombia · Actualizado en diciembre de 2026</p>
+  <p>Estos términos regulan el uso de la tienda en línea de IOQUE Artesanías y la compra de sus productos artesanales.</p>
+
+  <h3>1. Titular</h3>
+  <p>IOQUE Artesanías, con domicilio en Pasto, Colombia. Canales de atención: WhatsApp <a href="https://wa.me/573177695006" target="_blank" rel="noopener">+57 317 7695006</a> y correo <a href="mailto:ioqueartesanias@gmail.com">ioqueartesanias@gmail.com</a>.</p>
+
+  <h3>2. Productos</h3>
+  <p>Las piezas son elaboradas a mano, por lo que pueden presentar variaciones de tono, textura, costura y acabado. Las fotografías son ilustrativas y no constituyen una reproducción exacta de cada pieza.</p>
+
+  <h3>3. Precios y pagos</h3>
+  <p>Los precios se expresan en pesos colombianos (COP). El método de pago disponible es Nequi. El pedido se confirma una vez recibido el comprobante de pago por los canales de contacto oficiales.</p>
+
+  <h3>4. Pedidos</h3>
+  <p>El cliente debe suministrar datos de contacto y entrega correctos. La disponibilidad de cada producto está sujeta a confirmación. IOQUE podrá cancelar un pedido cuando no sea posible verificar el pago o cuando exista un error evidente en la información publicada.</p>
+
+  <h3>5. Envíos</h3>
+  <p>Los envíos se coordinan por WhatsApp. Los tiempos y costos dependen del destino y del operador logístico seleccionado. Cualquier novedad de transporte debe informarse a los canales de atención.</p>
+
+  <h3>6. Garantías y devoluciones</h3>
+  <p>Los cambios por defectos de fabricación se gestionan contactando a IOQUE Artesanías. Se aplicarán las garantías y derechos establecidos por la legislación colombiana. Los productos personalizados, usados o alterados se evalúan caso a caso.</p>
+
+  <h3>7. Propiedad intelectual</h3>
+  <p>La marca, los diseños, los textos, las fotografías y los demás contenidos del sitio pertenecen a IOQUE Artesanías o se usan con autorización. No se permite su reproducción o uso comercial sin consentimiento previo.</p>
+
+  <h3>8. Ley aplicable</h3>
+  <p>Estos términos se rigen por la legislación de la República de Colombia. Cualquier controversia se atenderá inicialmente mediante los canales de atención de IOQUE Artesanías.</p>
+</template>
+
+<template id="legal-content-privacidad">
+  <p class="legal-modal-meta">Documento aplicable a Colombia · Actualizado en diciembre de 2026</p>
+  <p>IOQUE Artesanías, con domicilio en Pasto, Colombia, es responsable del tratamiento de los datos personales que recibe a través de la tienda, WhatsApp y demás canales de contacto.</p>
+
+  <h3>Datos que podemos recopilar</h3>
+  <ul>
+    <li>Nombre y datos de contacto: correo electrónico, teléfono y dirección de entrega.</li>
+    <li>Información relacionada con pedidos, pagos, envíos y comunicaciones.</li>
+    <li>Datos técnicos agregados sobre el uso del sitio, necesarios para su funcionamiento y seguridad.</li>
+  </ul>
+
+  <h3>Finalidades del tratamiento</h3>
+  <ul>
+    <li>Gestionar pedidos, pagos, envíos y solicitudes de atención.</li>
+    <li>Informar sobre el estado de una compra o responder consultas.</li>
+    <li>Cumplir obligaciones legales, contables y de seguridad.</li>
+    <li>Enviar novedades o promociones cuando exista autorización previa.</li>
+  </ul>
+
+  <h3>Base legal y conservación</h3>
+  <p>El tratamiento se realiza con el consentimiento del titular y para ejecutar la relación comercial, conforme a la Ley 1581 de 2012 y las normas colombianas aplicables. Los datos se conservan durante el tiempo necesario para cumplir las finalidades y las obligaciones legales.</p>
+
+  <h3>Compartición de información</h3>
+  <p>Los datos podrán compartirse con operadores de pago, transportadoras y proveedores tecnológicos necesarios para prestar el servicio. IOQUE Artesanías no vende datos personales.</p>
+
+  <h3>Estadísticas del sitio</h3>
+  <p>El contador de visitas utiliza un identificador anónimo almacenado en una cookie. No se almacenan direcciones IP, agentes de usuario ni otros datos personales para las estadísticas. La información se presenta de forma agregada e incluye el país aproximado de la visita.</p>
+
+  <h3>Derechos del titular</h3>
+  <p>Puedes conocer, actualizar, rectificar o solicitar la supresión de tus datos, revocar la autorización y presentar quejas ante la Superintendencia de Industria y Comercio. Para ejercer estos derechos escribe a <a href="mailto:ioqueartesanias@gmail.com">ioqueartesanias@gmail.com</a> o comunícate por WhatsApp al <a href="https://wa.me/573177695006" target="_blank" rel="noopener">+57 317 7695006</a>.</p>
+
+  <h3>Seguridad y actualizaciones</h3>
+  <p>IOQUE aplica medidas razonables para proteger la información. Esta política puede actualizarse; la versión vigente será la publicada en el sitio.</p>
+</template>
+
+<template id="legal-content-faq">
+  <p class="legal-modal-meta">Preguntas frecuentes · IOQUE Artesanías</p>
+
+  <h3>¿Los productos son hechos a mano?</h3>
+  <p>Sí. Cada pieza se elabora artesanalmente en cuero, por lo que puede presentar pequeñas variaciones de color, textura y acabado que hacen única cada creación.</p>
+
+  <h3>¿Cómo puedo realizar un pedido?</h3>
+  <p>Selecciona tus productos en el catálogo y envía tu pedido por WhatsApp. También puedes escribirnos al correo <a href="mailto:ioqueartesanias@gmail.com">ioqueartesanias@gmail.com</a>.</p>
+
+  <h3>¿Qué métodos de pago están disponibles?</h3>
+  <p>El pago disponible es Nequi. Después de pagar, envía el comprobante por WhatsApp para confirmar tu pedido.</p>
+
+  <h3>¿Hacen envíos?</h3>
+  <p>Sí, los envíos se coordinan por WhatsApp. El costo y el tiempo de entrega dependen del destino y del operador logístico.</p>
+
+  <h3>¿Puedo personalizar un producto?</h3>
+  <p>Consúltanos por WhatsApp para revisar disponibilidad, diseños y tiempos de elaboración antes de realizar el pedido.</p>
+
+  <h3>¿Cómo cuido mi producto de cuero?</h3>
+  <p>Evita la humedad prolongada y la exposición directa al sol. Limpia la pieza con un paño seco y suave. Para manchas o cuidados especiales, consulta con nosotros.</p>
+
+  <h3>¿Cómo puedo contactarlos?</h3>
+  <p>WhatsApp: <a href="https://wa.me/573177695006" target="_blank" rel="noopener">+57 317 7695006</a>. Correo: <a href="mailto:ioqueartesanias@gmail.com">ioqueartesanias@gmail.com</a>. Ubicación: Pasto, Colombia.</p>
+</template>
+
+<!-- LEGAL MODAL -->
+<div id="legal-modal" class="legal-modal" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title" hidden>
+  <div class="legal-modal-backdrop" onclick="closeLegalModal()"></div>
+  <div class="legal-modal-panel">
+    <header class="legal-modal-header">
+      <div>
+        <span class="legal-modal-kicker">IOQUE Artesanías</span>
+        <h2 class="legal-modal-title" id="legal-modal-title"></h2>
+      </div>
+      <button type="button" class="legal-modal-close" onclick="closeLegalModal()" aria-label="Cerrar">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </header>
+    <div class="legal-modal-body" id="legal-modal-body"></div>
+  </div>
+</div>
 
 <!-- GALLERY LIGHTBOX -->
 <div id="gallery-lightbox" class="lightbox-overlay" role="dialog" aria-modal="true" aria-label="Galería de imágenes">
@@ -482,7 +649,7 @@
     <div class="lightbox-thumbnails"></div>
   </div>
 </div>
-<script src="/static/js/app.js?v=19"></script>
+<script src="/static/js/app.js?v=25"></script>
 <script type="module" src="/static/whatsapp-widget/widget.js"></script>
 </body>
 </html>

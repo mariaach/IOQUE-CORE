@@ -36,7 +36,7 @@ for i in range(30):
 
 echo ""
 echo "Creating migrations..."
-python manage.py makemigrations catalog_categories catalog_products contact orders payments --noinput
+python manage.py makemigrations catalog_categories catalog_products contact orders payments analytics --noinput
 
 echo ""
 echo "Running migrations..."

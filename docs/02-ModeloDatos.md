@@ -100,3 +100,29 @@
 | type | CharField | Tipo (REAL, KEYCHAIN, DETAIL, PACKAGE) |
 | sort_order | PositiveIntegerField | Orden de visualización |
 | created_at | DateTimeField | Fecha de creación |
+
+## Analítica de visitas
+
+### Visitor
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| id | BigAutoField | Clave primaria |
+| visitor_hash | CharField(64, unique) | HMAC-SHA256 del token anónimo de cookie |
+| first_seen | DateTimeField | Primera actividad registrada |
+| last_seen | DateTimeField | Última actividad (visitantes en línea) |
+
+### Visit
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| id | BigAutoField | Clave primaria |
+| visitor | ForeignKey | Visitante anónimo |
+| started_at | DateTimeField | Inicio de la visita/sesión |
+| last_seen | DateTimeField | Última actividad de la sesión |
+| country | CharField(7, indexed) | ISO 3166-1 alpha-2 o `UNKNOWN` |
+
+`country` se obtiene de la cabecera `CF-IPCountry` de Cloudflare, validando que
+la petición llegue desde un proxy de confianza. No se almacenan IPs,
+user-agents ni otros datos personales. Ver `08-ContadorVisitas.md` para el
+detalle funcional y el cálculo del Top 5.

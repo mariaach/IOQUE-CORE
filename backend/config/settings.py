@@ -63,6 +63,7 @@ INSTALLED_APPS = [
     "apps.contact",
     "apps.payments",
     "apps.orders",
+    "apps.analytics",
 ]
 
 MIDDLEWARE = [
@@ -75,6 +76,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "apps.analytics.middleware.VisitorTrackingMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -256,6 +258,32 @@ NEQUI_PAYMENT_EXPIRATION_MINUTES = int(os.getenv("NEQUI_PAYMENT_EXPIRATION_MINUT
 DEFAULT_SHIPPING_COST = int(os.getenv("DEFAULT_SHIPPING_COST", "0"))
 SHIPPING_DISCOUNT_THRESHOLD = int(os.getenv("SHIPPING_DISCOUNT_THRESHOLD", "2"))
 SHIPPING_DISCOUNT_PER_EXTRA = int(os.getenv("SHIPPING_DISCOUNT_PER_EXTRA", "15000"))
+
+# Analítica de visitas anónimas
+ANALYTICS_CACHE_SECONDS = int(os.getenv("ANALYTICS_CACHE_SECONDS", "30"))
+ANALYTICS_ONLINE_WINDOW_MINUTES = int(os.getenv("ANALYTICS_ONLINE_WINDOW_MINUTES", "5"))
+ANALYTICS_SESSION_MINUTES = int(os.getenv("ANALYTICS_SESSION_MINUTES", "30"))
+ANALYTICS_ACTIVITY_THROTTLE_SECONDS = int(os.getenv("ANALYTICS_ACTIVITY_THROTTLE_SECONDS", "60"))
+ANALYTICS_VISITOR_COOKIE_MAX_AGE = int(
+    os.getenv("ANALYTICS_VISITOR_COOKIE_MAX_AGE", str(60 * 60 * 24 * 365))
+)
+ANALYTICS_COOKIE_SECURE = os.getenv(
+    "ANALYTICS_COOKIE_SECURE",
+    "False" if DEBUG else "True",
+).lower() in ("true", "1", "yes")
+
+# Geolocalización anónima a partir de la cabecera CF-IPCountry de Cloudflare.
+# Solo se confía en ella si la conexión directa llega desde un proxy conocido.
+ANALYTICS_TRUST_CLOUDFLARE = os.getenv(
+    "ANALYTICS_TRUST_CLOUDFLARE", "True"
+).lower() in ("true", "1", "yes")
+# Lista opcional de CIDR separados por comas. Si está vacía se usan los rangos
+# oficiales de Cloudflare; útil para túneles o proxies propios.
+ANALYTICS_TRUSTED_PROXIES = [
+    item.strip()
+    for item in os.getenv("ANALYTICS_TRUSTED_PROXIES", "").split(",")
+    if item.strip()
+]
 
 LOGGING = {
     "version": 1,

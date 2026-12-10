@@ -344,6 +344,201 @@
     return '$' + (value || 0).toLocaleString('es-CO');
   }
 
+  /* ── Contador de visitas ── */
+  const VISITOR_STATS_ENDPOINT = '/api/analytics/visitors/';
+  const VISITOR_REFRESH_MS = 60000;
+  let visitorRefreshTimer = null;
+
+  function visitorLocale() {
+    return { es: 'es-CO', en: 'en-US', pt: 'pt-BR', fr: 'fr-FR' }[currentLang] || 'es-CO';
+  }
+
+  function formatVisitorNumber(value) {
+    return new Intl.NumberFormat(visitorLocale(), { maximumFractionDigits: 0 }).format(value);
+  }
+
+  function animateVisitorNumber(el, target) {
+    if (!el) return;
+    const finalValue = Math.max(0, Number(target) || 0);
+    const previous = parseInt(el.dataset.value || '0', 10) || 0;
+    el.dataset.value = String(finalValue);
+
+    if (previous === finalValue) {
+      el.textContent = formatVisitorNumber(finalValue);
+      return;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.textContent = formatVisitorNumber(finalValue);
+      return;
+    }
+
+    const duration = 850;
+    let startedAt = null;
+    function step(timestamp) {
+      if (startedAt === null) startedAt = timestamp;
+      const progress = Math.min((timestamp - startedAt) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = Math.round(previous + (finalValue - previous) * eased);
+      el.textContent = formatVisitorNumber(current);
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      } else {
+        el.textContent = formatVisitorNumber(finalValue);
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  function visitorCountryName(code, fallback) {
+    const normalized = String(code || '').toUpperCase();
+    if (!normalized) return fallback || '';
+    try {
+      if (typeof Intl.DisplayNames === 'function') {
+        const display = new Intl.DisplayNames([visitorLocale()], { type: 'region' });
+        const name = display.of(normalized);
+        if (name && name !== normalized) return name;
+      }
+    } catch (error) { /* Navegadores sin Intl.DisplayNames */ }
+    return fallback || normalized;
+  }
+
+  function countryFlagEmoji(code) {
+    const normalized = String(code || '').toUpperCase();
+    if (!/^[A-Z]{2}$/.test(normalized)) return '';
+    return normalized.replace(/./g, function(character) {
+      return String.fromCodePoint(127397 + character.charCodeAt(0));
+    });
+  }
+
+  function formatVisitorPercent(value) {
+    const percentage = Math.max(0, Math.min(100, Number(value) || 0));
+    return new Intl.NumberFormat(visitorLocale(), {
+      style: 'percent',
+      maximumFractionDigits: 1,
+      minimumFractionDigits: 0
+    }).format(percentage / 100);
+  }
+
+  let lastCountriesSignature = '';
+
+  function renderTopCountries(countries) {
+    const list = document.getElementById('country-list');
+    if (!list) return;
+    const empty = document.getElementById('country-empty');
+
+    const items = (Array.isArray(countries) ? countries : []).filter(function(country) {
+      return country && /^[A-Za-z]{2}$/.test(String(country.code || '')) && Number(country.visits) > 0;
+    }).slice(0, 5);
+
+    const signature = currentLang + '|' + items.map(function(country) {
+      return country.code + ':' + country.visits + ':' + country.percentage;
+    }).join(',');
+    if (signature === lastCountriesSignature) return;
+    lastCountriesSignature = signature;
+
+    list.dataset.state = 'ready';
+
+    if (!items.length) {
+      list.replaceChildren();
+      list.hidden = true;
+      if (empty) empty.hidden = false;
+      return;
+    }
+
+    list.hidden = false;
+    if (empty) empty.hidden = true;
+
+    const fragment = document.createDocumentFragment();
+    items.forEach(function(country) {
+      const code = String(country.code).toUpperCase();
+      const percentage = Math.max(0, Math.min(100, Number(country.percentage) || 0));
+
+      const row = document.createElement('li');
+      row.className = 'country-row';
+
+      const flag = document.createElement('span');
+      flag.className = 'country-flag';
+      flag.setAttribute('aria-hidden', 'true');
+      flag.textContent = countryFlagEmoji(code) || '\uD83C\uDF10';
+
+      const name = document.createElement('span');
+      name.className = 'country-name';
+      name.textContent = visitorCountryName(code, country.name);
+
+      const share = document.createElement('span');
+      share.className = 'country-share';
+      share.textContent = formatVisitorPercent(percentage);
+
+      const bar = document.createElement('span');
+      bar.className = 'country-bar';
+      bar.setAttribute('aria-hidden', 'true');
+      const fill = document.createElement('span');
+      fill.className = 'country-bar-fill';
+      bar.appendChild(fill);
+
+      row.append(flag, name, share, bar);
+      fragment.appendChild(row);
+
+      requestAnimationFrame(function() {
+        fill.style.width = percentage + '%';
+      });
+    });
+
+    list.replaceChildren(fragment);
+  }
+
+  async function loadVisitorStats() {
+    const counter = document.getElementById('visitor-counter');
+    if (!counter) return;
+
+    try {
+      const response = await fetch(VISITOR_STATS_ENDPOINT, {
+        headers: { Accept: 'application/json' },
+        cache: 'no-store',
+        credentials: 'same-origin'
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+
+      const data = await response.json();
+      if (typeof data.total_visits !== 'number' || typeof data.today_visits !== 'number') {
+        throw new Error('Respuesta de analítica incompleta');
+      }
+
+      animateVisitorNumber(document.getElementById('visitor-total'), data.total_visits);
+      animateVisitorNumber(document.getElementById('visitor-today'), data.today_visits);
+      if (typeof data.countries_count === 'number') {
+        animateVisitorNumber(document.getElementById('visitor-countries'), data.countries_count);
+      }
+      renderTopCountries(data.top_countries);
+
+      const onlineEl = document.getElementById('visitor-online');
+      const onlineStat = counter.querySelector('.visitor-stat--online');
+      const hasOnline = typeof data.online_visitors === 'number';
+      if (onlineStat) onlineStat.style.display = hasOnline ? '' : 'none';
+      if (onlineEl) {
+        onlineEl.textContent = hasOnline ? formatVisitorNumber(data.online_visitors) : '';
+      }
+      counter.classList.toggle('visitor-counter--offline', hasOnline && data.online_visitors === 0);
+
+      counter.dataset.state = 'ready';
+      counter.setAttribute('aria-busy', 'false');
+    } catch (error) {
+      console.warn('[IOQUE] No fue posible cargar el contador de visitas:', error);
+      counter.dataset.state = 'error';
+      counter.setAttribute('aria-busy', 'false');
+    }
+  }
+
+  function initVisitorCounter() {
+    if (!document.getElementById('visitor-counter')) return;
+    loadVisitorStats();
+    if (visitorRefreshTimer) clearInterval(visitorRefreshTimer);
+    visitorRefreshTimer = setInterval(loadVisitorStats, VISITOR_REFRESH_MS);
+    document.addEventListener('visibilitychange', function() {
+      if (!document.hidden) loadVisitorStats();
+    });
+  }
+
   function renderCart() {
     const container = document.getElementById('cart-items');
     const totalEl = document.getElementById('cart-total');
@@ -805,6 +1000,50 @@
     document.getElementById('mobile-menu').classList.remove('open');
   }
 
+  /* ── Modales legales ── */
+  let legalLastFocus = null;
+
+  function openLegalModal(kind) {
+    const modal = document.getElementById('legal-modal');
+    const template = document.getElementById('legal-content-' + kind);
+    const body = document.getElementById('legal-modal-body');
+    const title = document.getElementById('legal-modal-title');
+    if (!modal || !template || !body || !title) return;
+
+    const trigger = document.querySelector('[data-legal="' + kind + '"]');
+    const translationKey = trigger && trigger.getAttribute('data-i18n');
+    const translatedTitle = translationKey && translations[currentLang]
+      ? translations[currentLang][translationKey]
+      : '';
+    title.textContent = translatedTitle || (trigger ? trigger.textContent.trim() : '');
+
+    body.replaceChildren(template.content.cloneNode(true));
+    legalLastFocus = document.activeElement;
+    modal.hidden = false;
+    requestAnimationFrame(function() { modal.classList.add('is-open'); });
+    document.body.classList.add('legal-modal-open');
+
+    const closeButton = modal.querySelector('.legal-modal-close');
+    if (closeButton) closeButton.focus({ preventScroll: true });
+  }
+
+  function closeLegalModal() {
+    const modal = document.getElementById('legal-modal');
+    if (!modal || modal.hidden) return;
+
+    modal.classList.remove('is-open');
+    document.body.classList.remove('legal-modal-open');
+    window.setTimeout(function() {
+      modal.hidden = true;
+      document.getElementById('legal-modal-body').replaceChildren();
+    }, 220);
+
+    if (legalLastFocus && typeof legalLastFocus.focus === 'function') {
+      legalLastFocus.focus({ preventScroll: true });
+    }
+    legalLastFocus = null;
+  }
+
   function handleReveal() {
     document.querySelectorAll('.reveal').forEach(el => {
       const rect = el.getBoundingClientRect();
@@ -817,7 +1056,8 @@
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-      if (galleryState.open) closeGallery();
+      if (document.getElementById('legal-modal').classList.contains('is-open')) closeLegalModal();
+      else if (galleryState.open) closeGallery();
       else if (document.getElementById('story-modal').classList.contains('active')) closeStory();
       else if (document.getElementById('cart-overlay').classList.contains('active')) toggleCart();
     }
@@ -877,10 +1117,19 @@
       pay_mp_text: 'Elige tu método de pago.', pay_mp_btn: 'Pagar',
       pay_secure: 'Pago seguro',
       footer_desc: 'Artesanía en cuero. Hecho a mano desde Colombia.',
+      footer_identity: 'Hecho a mano con identidad',
+      footer_location: 'Pasto, Colombia', footer_location_bottom: 'Pasto - Colombia',
       footer_nav: 'Navegación', footer_inicio: 'Inicio',
-      footer_redes: 'Redes', footer_contacto: 'Contacto', footer_pagos: 'Pagos',
-      footer_copy: '&copy; 2026 IOQUE · Hecho a mano',
-      footer_terminos: 'Términos', footer_privacidad: 'Privacidad', footer_envios: 'Envíos'
+      footer_redes: 'Redes', footer_contacto: 'Contáctanos', footer_pagos: 'Métodos de pago',
+      footer_follow: 'Síguenos',
+      footer_copy: '© 2026 IOQUE Artesanías · Hecho a mano.',
+      footer_terminos: 'Términos y condiciones', footer_privacidad: 'Política de privacidad',
+      footer_faq: 'Preguntas frecuentes', footer_envios: 'Envíos',
+      visitor_caption: 'Nuestra comunidad', visitor_total: 'Visitas totales',
+      visitor_today: 'Visitas hoy', visitor_countries: 'Países',
+      visitor_status: 'Estado', visitor_online: 'En línea',
+      countries_title: 'Top 5 países',
+      countries_empty: 'Esperando primeras visitas internacionales'
     },
     en: {
       nav_esencia: 'Essence', nav_catalogo: 'Catalog', nav_historias: 'Stories', nav_contacto: 'Contact',
@@ -920,10 +1169,19 @@
       pay_mp_text: 'Choose your payment method.', pay_mp_btn: 'Pay',
       pay_secure: 'Secure payment',
       footer_desc: 'Leather craftsmanship. Handmade from Colombia.',
+      footer_identity: 'Handmade with identity',
+      footer_location: 'Pasto, Colombia', footer_location_bottom: 'Pasto - Colombia',
       footer_nav: 'Navigation', footer_inicio: 'Home',
-      footer_redes: 'Social', footer_contacto: 'Contact', footer_pagos: 'Payments',
-      footer_copy: '&copy; 2026 IOQUE · Handmade',
-      footer_terminos: 'Terms', footer_privacidad: 'Privacy', footer_envios: 'Shipping'
+      footer_redes: 'Social', footer_contacto: 'Contact us', footer_pagos: 'Payment methods',
+      footer_follow: 'Follow us',
+      footer_copy: '© 2026 IOQUE Artesanías · Handmade.',
+      footer_terminos: 'Terms & conditions', footer_privacidad: 'Privacy policy',
+      footer_faq: 'FAQ', footer_envios: 'Shipping',
+      visitor_caption: 'Our community', visitor_total: 'Total visits',
+      visitor_today: 'Visits today', visitor_countries: 'Countries',
+      visitor_status: 'Status', visitor_online: 'Online',
+      countries_title: 'Top 5 countries',
+      countries_empty: 'Waiting for the first international visits'
     },
     pt: {
       nav_esencia: 'Essência', nav_catalogo: 'Catálogo', nav_historias: 'Histórias', nav_contacto: 'Contato',
@@ -963,10 +1221,19 @@
       pay_mp_text: 'Escolha seu método de pagamento.', pay_mp_btn: 'Pagar',
       pay_secure: 'Pagamento seguro',
       footer_desc: 'Artesanato em couro. Feito à mão desde a Colômbia.',
+      footer_identity: 'Feito à mão com identidade',
+      footer_location: 'Pasto, Colômbia', footer_location_bottom: 'Pasto - Colômbia',
       footer_nav: 'Navegação', footer_inicio: 'Início',
-      footer_redes: 'Redes', footer_contacto: 'Contato', footer_pagos: 'Pagamentos',
-      footer_copy: '&copy; 2026 IOQUE · Feito à mão',
-      footer_terminos: 'Termos', footer_privacidade: 'Privacidade', footer_envios: 'Envios'
+      footer_redes: 'Redes', footer_contacto: 'Fale conosco', footer_pagos: 'Formas de pagamento',
+      footer_follow: 'Siga-nos',
+      footer_copy: '© 2026 IOQUE Artesanías · Feito à mão.',
+      footer_terminos: 'Termos e condições', footer_privacidad: 'Política de privacidade',
+      footer_faq: 'Perguntas frequentes', footer_envios: 'Envios',
+      visitor_caption: 'Nossa comunidade', visitor_total: 'Visitas totais',
+      visitor_today: 'Visitas hoje', visitor_countries: 'Países',
+      visitor_status: 'Status', visitor_online: 'On-line',
+      countries_title: 'Top 5 países',
+      countries_empty: 'Aguardando as primeiras visitas internacionais'
     },
     fr: {
       nav_esencia: 'Essence', nav_catalogo: 'Catalogue', nav_historias: 'Histoires', nav_contacto: 'Contact',
@@ -1006,10 +1273,19 @@
       pay_mp_text: 'Choisissez votre méthode de paiement.', pay_mp_btn: 'Payer',
       pay_secure: 'Paiement sécurisé',
       footer_desc: 'Artisanat du cuir. Fait à la main depuis la Colombie.',
+      footer_identity: 'Fait main avec identité',
+      footer_location: 'Pasto, Colombie', footer_location_bottom: 'Pasto - Colombie',
       footer_nav: 'Navigation', footer_inicio: 'Accueil',
-      footer_redes: 'Réseaux', footer_contacto: 'Contact', footer_pagos: 'Paiements',
-      footer_copy: '&copy; 2026 IOQUE · Fait à la main',
-      footer_terminos: 'Conditions', footer_privacidad: 'Confidentialité', footer_envios: 'Livraison'
+      footer_redes: 'Réseaux', footer_contacto: 'Contactez-nous', footer_pagos: 'Moyens de paiement',
+      footer_follow: 'Suivez-nous',
+      footer_copy: '© 2026 IOQUE Artesanías · Fait à la main.',
+      footer_terminos: 'Conditions générales', footer_privacidad: 'Politique de confidentialité',
+      footer_faq: 'Questions fréquentes', footer_envios: 'Livraison',
+      visitor_caption: 'Notre communauté', visitor_total: 'Visites totales',
+      visitor_today: "Visites aujourd'hui", visitor_countries: 'Pays',
+      visitor_status: 'Statut', visitor_online: 'En ligne',
+      countries_title: 'Top 5 pays',
+      countries_empty: 'En attente des premières visites internationales'
     }
   };
 
@@ -1128,6 +1404,7 @@
 
   function changeLang(lang) {
     applyLang(lang);
+    loadVisitorStats();
   }
 
   /* ── Theme ── */
@@ -1156,6 +1433,7 @@
 
   applyTheme(currentTheme);
   applyLang(currentLang);
+  initVisitorCounter();
 
 
   /* ── WhatsApp Widget (Web Component) ── */

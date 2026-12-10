@@ -83,6 +83,7 @@ La gestión de datos se hace desde el panel de administración (`/admin/`).
 | GET | `/api/products/?category=1` | Filtrar por categoría |
 | GET | `/api/products/?min_price=10&max_price=50` | Filtrar por precio |
 | GET | `/api/products/?in_stock=true` | Solo en stock |
+| GET | `/api/analytics/visitors/` | Estadísticas públicas del contador de visitas |
 
 ### Paginación
 
@@ -168,6 +169,20 @@ docker compose exec django python manage.py test apps.orders apps.catalog.produc
 
 Cubren: creación de pedido, cálculo de totales desde BD, snapshot de OrderItems, idempotencia, validación y descuento de stock, QR estático, aprobado/rechazado/expirado, doble pago, tokens de pedido, firma del webhook y validaciones SSRF/rutas locales.
 
+### Contador de visitas
+
+El footer incluye un contador premium de visitas reales, países identificados y
+un Top 5 por país. La analítica es anónima (no guarda IPs ni user-agents), usa
+`CF-IPCountry` solo desde proxies de confianza y se expone en
+`GET /api/analytics/visitors/`. Las recargas dentro de la misma sesión no
+duplican visitas. Ver
+[`docs/08-ContadorVisitas.md`](docs/08-ContadorVisitas.md) para arquitectura,
+variables de entorno y despliegue.
+
+```bash
+docker compose exec django python manage.py test apps.analytics --noinput
+```
+
 ### Notas de seguridad y despliegue
 
 - `DJANGO_DEBUG=False` en producción. Con `DEBUG=True` Django expone trazas y detalles internos.
@@ -183,6 +198,7 @@ core/
 ├── backend/
 │   ├── config/              # Configuración Django
 │   ├── apps/
+│   │   ├── analytics/       # Contador de visitas anónimas
 │   │   ├── api/             # API REST (urls, pagination)
 │   │   └── catalog/
 │   │       ├── categories/  # Modelo Categoría
