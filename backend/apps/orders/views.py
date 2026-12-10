@@ -1,3 +1,5 @@
+import logging
+
 from django.shortcuts import get_object_or_404
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
@@ -19,6 +21,8 @@ from apps.orders.services import (
 )
 from apps.orders.tokens import validate_order_token
 from apps.payments.providers import PaymentProviderError
+
+logger = logging.getLogger(__name__)
 
 
 def _get_order_for_request(request, order_number: str) -> Order:
@@ -94,9 +98,21 @@ class OrderViewSet(viewsets.GenericViewSet):
         order = _get_order_for_request(request, order_number)
         try:
             txn = OrderService.create_payment(order)
-        except PaymentProviderError as exc:
+        except OrderValidationError as exc:
             return Response(
-                {"error": str(exc), "code": exc.code},
+                {"error": str(exc)}, status=status.HTTP_400_BAD_REQUEST
+            )
+        except PaymentProviderError as exc:
+            # El detalle del proveedor puede incluir datos internos: se registra
+            # en el servidor y al cliente solo se le devuelve un mensaje genérico.
+            logger.warning(
+                "Error del proveedor de pago order=%s code=%s",
+                order.order_number,
+                exc.code,
+                exc_info=True,
+            )
+            return Response(
+                {"error": "No fue posible generar el pago con Nequi.", "code": exc.code},
                 status=status.HTTP_502_BAD_GATEWAY,
             )
         return Response(

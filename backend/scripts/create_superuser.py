@@ -6,6 +6,8 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 django.setup()
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 
 User = get_user_model()
 
@@ -30,9 +32,18 @@ elif password in INSECURE_PASSWORDS:
         "password (the default/insecure value is not allowed)."
     )
 else:
-    User.objects.create_superuser(
-        username=username,
-        email=email,
-        password=password,
-    )
-    print(f"Creating default superuser... {username}")
+    try:
+        # Aplica los AUTH_PASSWORD_VALIDATORS de settings (longitud, contraseñas
+        # comunes y numéricas) antes de crear el usuario.
+        validate_password(password)
+    except ValidationError as exc:
+        print("Superuser not created: la contraseña no cumple la política de seguridad.")
+        for message in exc.messages:
+            print(f"  - {message}")
+    else:
+        User.objects.create_superuser(
+            username=username,
+            email=email,
+            password=password,
+        )
+        print(f"Creating default superuser... {username}")

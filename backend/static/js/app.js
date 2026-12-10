@@ -65,6 +65,18 @@
       .replace(/>/g, '&gt;');
   }
 
+  /* Escapa texto que se inserta como contenido HTML. Todo dato proveniente
+     del API (nombres, descripciones, categorías) debe pasar por aquí para
+     evitar XSS almacenado. */
+  function escapeHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   /* Si la miniatura cacheada devuelve 404, usa la imagen original como
      respaldo. Si también falla, aplica el color de fondo del producto. */
   function handleProductImageError(el) {
@@ -195,17 +207,18 @@
       var phrase = getPhrase(name, currentLang);
       var bg = getBg(name);
       var imgCount = (p.images && p.images.length) ? p.images.length : 0;
+      var safeName = escapeHtml(name);
       galleryProducts[p.id] = p;
       html += '<div class="product-card reveal" style="transition-delay:' + delay + 's">'
         + '<div class="product-img-wrap' + (crossfade ? ' crossfade' : '') + '">'
         + '<img src="' + escapeAttr(frontSrc) + '" data-fallback="' + escapeAttr(frontFallback) + '" data-bg="' + escapeAttr(bg) + '" alt="' + escapeAttr(name) + '" class="product-img" loading="lazy" width="400" height="400" onerror="handleProductImageError(this)">'
         + (backSrc && !nokey ? '<img src="' + escapeAttr(backSrc) + '" data-fallback="' + escapeAttr(backFallback) + '" data-hide-on-error="1" alt="' + escapeAttr(name) + '" class="product-img-back" loading="lazy" width="400" height="400" onerror="handleProductImageError(this)">' : '')
-        + (imgCount > 0 ? '<button class="gallery-btn" data-product-id="' + p.id + '" aria-label="Ver galería de ' + name + '"><i class="fa-solid fa-camera"></i><span class="gallery-btn-count">+' + imgCount + '</span></button>' : '')
+        + (imgCount > 0 ? '<button class="gallery-btn" data-product-id="' + (p.id || 0) + '" aria-label="Ver galería de ' + escapeAttr(name) + '"><i class="fa-solid fa-camera"></i><span class="gallery-btn-count">+' + imgCount + '</span></button>' : '')
         + '</div>'
         + '<div class="product-info">'
-        + '<div class="product-header"><span class="product-name">' + name + '</span><span class="product-price">$' + (p.price || 0).toLocaleString('es-CO') + '</span></div>'
-        + '<p class="product-phrase">"' + phrase + '"</p>'
-        + '<button onclick="addToCart(' + (p.id || 0) + ',\'' + name.replace(/'/g,"\\'") + '\',' + (p.price || 0) + ',this,\'' + (frontSrc || '').replace(/'/g,"\\'") + '\',\'' + (p.category_name || '').replace(/'/g,"\\'") + '\')" class="btn-gold-border"><i class="fa-solid fa-plus"></i> ' + ({ es: 'Añadir', en: 'Add', pt: 'Adicionar', fr: 'Ajouter' }[currentLang] || 'Add') + '</button>'
+        + '<div class="product-header"><span class="product-name">' + safeName + '</span><span class="product-price">$' + (p.price || 0).toLocaleString('es-CO') + '</span></div>'
+        + '<p class="product-phrase">"' + escapeHtml(phrase) + '"</p>'
+        + '<button type="button" data-add-to-cart="' + (p.id || 0) + '" data-img="' + escapeAttr(frontSrc) + '" onclick="addToCartFromButton(this)" class="btn-gold-border"><i class="fa-solid fa-plus"></i> ' + ({ es: 'Añadir', en: 'Add', pt: 'Adicionar', fr: 'Ajouter' }[currentLang] || 'Add') + '</button>'
         + '</div></div>';
     });
     grid.innerHTML = html;
@@ -281,7 +294,7 @@
     if (!qr) return;
     const src = qrUrl || NEQUI_QR_IMAGE;
     if (src) {
-      qr.innerHTML = '<img src="' + src + '" alt="QR de pago Nequi" class="nequi-qr-img">';
+      qr.innerHTML = '<img src="' + escapeAttr(src) + '" alt="QR de pago Nequi" class="nequi-qr-img">';
       qr.classList.remove('nequi-qr-placeholder');
       qr.classList.add('nequi-qr-real');
     } else {
@@ -289,6 +302,23 @@
       qr.classList.add('nequi-qr-placeholder');
       qr.classList.remove('nequi-qr-real');
     }
+  }
+
+  /* Manejador seguro para el botón de añadir: no incrusta datos del producto
+     en el HTML, los recupera del estado ya cargado a partir del ID. */
+  function addToCartFromButton(btn) {
+    if (!btn) return;
+    var productId = parseInt(btn.getAttribute('data-add-to-cart'), 10) || 0;
+    var product = galleryProducts[productId];
+    if (!product) return;
+    addToCart(
+      productId,
+      product.name || 'Producto',
+      product.price || 0,
+      btn,
+      btn.getAttribute('data-img') || '',
+      product.category_name || ''
+    );
   }
 
   function addToCart(productId, name, price, btn, img, type) {
@@ -306,26 +336,28 @@
     }
   }
 
-  function removeFromCart(name) {
-    cart = cart.filter(i => i.name !== name);
+  function removeFromCartAt(index) {
+    if (index < 0 || index >= cart.length) return;
+    cart.splice(index, 1);
     renderCart();
     animateCartBadge();
   }
 
-  function updateQty(name, delta) {
-    const item = cart.find(i => i.name === name);
+  function updateQtyAt(index, delta) {
+    const item = cart[index];
     if (!item) return;
     item.qty += delta;
-    if (item.qty <= 0) removeFromCart(name);
-    else {
-      renderCart();
-      animateCartBadge();
-      const qtyEl = document.querySelector('.cart-qty span[data-name="' + name.replace(/"/g, '\\"') + '"]');
-      if (qtyEl) {
-        qtyEl.classList.remove('qty-bump');
-        void qtyEl.offsetWidth;
-        qtyEl.classList.add('qty-bump');
-      }
+    if (item.qty <= 0) {
+      removeFromCartAt(index);
+      return;
+    }
+    renderCart();
+    animateCartBadge();
+    const qtyEl = document.querySelector('.cart-qty span[data-cart-index="' + index + '"]');
+    if (qtyEl) {
+      qtyEl.classList.remove('qty-bump');
+      void qtyEl.offsetWidth;
+      qtyEl.classList.add('qty-bump');
     }
   }
 
@@ -574,28 +606,29 @@
     }
 
     let html = '';
-    cart.forEach(i => {
+    cart.forEach((i, index) => {
       const lineTotal = i.price * i.qty;
+      const safeName = escapeHtml(i.name || '');
       const thumb = i.img
-        ? '<img src="' + i.img + '" alt="' + i.name + '" class="cart-item-thumb">'
-        : '<div class="cart-item-avatar">' + i.name.charAt(0) + '</div>';
-      const typeLabel = i.type ? '<div class="cart-item-type">' + i.type + '</div>' : '';
+        ? '<img src="' + escapeAttr(i.img) + '" alt="' + escapeAttr(i.name || '') + '" class="cart-item-thumb">'
+        : '<div class="cart-item-avatar">' + escapeHtml((i.name || '').charAt(0)) + '</div>';
+      const typeLabel = i.type ? '<div class="cart-item-type">' + escapeHtml(i.type) + '</div>' : '';
       html += '<div class="cart-item">'
         + thumb
         + '<div class="cart-item-info">'
-        + '<div class="cart-item-name">' + i.name + '</div>'
+        + '<div class="cart-item-name">' + safeName + '</div>'
         + typeLabel
         + '<div class="cart-item-unit">' + formatCOP(i.price) + (currentLang === 'es' ? ' c/u' : ' ea') + '</div>'
         + '</div>'
         + '<div class="cart-item-right">'
         + '<div class="cart-qty">'
-        + '<button onclick="updateQty(\'' + i.name.replace(/'/g,"\\'") + '\',-1)" aria-label="Disminuir">−</button>'
-        + '<span data-name="' + i.name.replace(/"/g, '&quot;') + '">' + i.qty + '</span>'
-        + '<button onclick="updateQty(\'' + i.name.replace(/'/g,"\\'") + '\',1)" aria-label="Aumentar">+</button>'
+        + '<button type="button" onclick="updateQtyAt(' + index + ',-1)" aria-label="Disminuir">−</button>'
+        + '<span data-cart-index="' + index + '">' + i.qty + '</span>'
+        + '<button type="button" onclick="updateQtyAt(' + index + ',1)" aria-label="Aumentar">+</button>'
         + '</div>'
         + '<div class="cart-item-total">'
         + '<div class="cart-item-price">' + formatCOP(lineTotal) + '</div>'
-        + '<button onclick="removeFromCart(\'' + i.name.replace(/'/g,"\\'") + '\')" class="cart-item-remove"><i class="fa-solid fa-trash-can"></i> ' + (currentLang === 'es' ? 'Eliminar' : 'Remove') + '</button>'
+        + '<button type="button" onclick="removeFromCartAt(' + index + ')" class="cart-item-remove"><i class="fa-solid fa-trash-can"></i> ' + (currentLang === 'es' ? 'Eliminar' : 'Remove') + '</button>'
         + '</div>'
         + '</div>'
         + '</div>';
@@ -786,7 +819,7 @@
       };
       pollPaymentStatus(orderNumber);
      } catch (e) {
-      if (statusMsg) statusMsg.innerHTML = '<span style="color:#ef4444;">❌ ' + e.message + '</span>';
+      if (statusMsg) statusMsg.innerHTML = '<span style="color:#ef4444;">❌ ' + escapeHtml(e.message) + '</span>';
       setPaymentStep('default');
       resetPayButton();
     }
@@ -1342,7 +1375,7 @@
       var mascotCat = cats.find(function(c) { return c.id === 1; });
       if (mascotCat) {
         var titleEl = document.querySelector('[data-i18n="catalogo_title"]');
-        if (titleEl) titleEl.innerHTML = 'Galería <span style="color:var(--accent);">' + mascotCat.name + '</span>';
+        if (titleEl) titleEl.innerHTML = 'Galería <span style="color:var(--accent);">' + escapeHtml(mascotCat.name) + '</span>';
       }
     } catch (e) {
       console.error('[IOQUE] Error loading categories:', e);

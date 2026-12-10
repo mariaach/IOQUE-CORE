@@ -5,9 +5,10 @@ import logging
 from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
-from rest_framework import status
+from rest_framework import serializers, status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle
 from rest_framework.views import APIView
 
 from apps.orders.models import Order
@@ -91,6 +92,13 @@ def _signature_is_valid(request) -> bool | None:
     return hmac.compare_digest(token, secret)
 
 
+class NequiWebhookResponseSerializer(serializers.Serializer):
+    """Documenta la forma de la respuesta del webhook para el esquema OpenAPI."""
+
+    status = serializers.CharField()
+    updated = serializers.BooleanField(required=False)
+
+
 class NequiWebhookView(APIView):
     """Notificación de Nequi.
 
@@ -102,6 +110,9 @@ class NequiWebhookView(APIView):
 
     permission_classes = [AllowAny]
     authentication_classes = []
+    throttle_classes = [AnonRateThrottle, ScopedRateThrottle]
+    throttle_scope = "payments"
+    serializer_class = NequiWebhookResponseSerializer
 
     def post(self, request):
         valid = _signature_is_valid(request)
