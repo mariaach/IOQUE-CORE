@@ -9,8 +9,8 @@ Roles soportados:
 
 El orden del carrusel SIEMPRE se normaliza por rol, sin depender del prefijo
 numérico de origen (que varía entre carpetas):
-    REAL (0), KEYCHAIN (1), KEYCHAIN_HAND (2), KEYCHAIN_USED (3),
-    KEYCHAIN_DIMENSION (4), KEYCHAIN_REAL (5).
+    KEYCHAIN_REAL (0), REAL (1), KEYCHAIN (2), KEYCHAIN_HAND (3),
+    KEYCHAIN_USED (4), KEYCHAIN_DIMENSION (5).
 
 Uso:
     python manage.py import_standardized_images --dry-run
@@ -56,12 +56,12 @@ FILENAME_RE = re.compile(
 
 # (rol en nombre de archivo, ImageType, sort_order, etiqueta alt, caption)
 LAYOUT = [
-    ("REAL", ProductImage.ImageType.REAL, 0, "Real", "Diseño principal de {name}"),
-    ("KEYCHAIN", ProductImage.ImageType.KEYCHAIN, 1, "Llavero", "Llavero de {name}"),
-    ("KEYCHAIN_HAND", ProductImage.ImageType.KEYCHAIN_HAND, 2, "Llavero en mano", "Llavero de {name} en mano"),
-    ("KEYCHAIN_USED", ProductImage.ImageType.KEYCHAIN_USED, 3, "Llavero en uso", "Llavero de {name} en uso"),
-    ("KEYCHAIN_DIMENSION", ProductImage.ImageType.KEYCHAIN_DIMENSION, 4, "Dimensiones", "Medidas del llavero de {name}"),
-    ("KEYCHAIN_REAL", ProductImage.ImageType.KEYCHAIN_REAL, 5, "Llavero real", "Llavero de {name} terminado"),
+    ("KEYCHAIN_REAL", ProductImage.ImageType.KEYCHAIN_REAL, 0, "Llavero real", "Llavero de {name} terminado"),
+    ("REAL", ProductImage.ImageType.REAL, 1, "Real", "Diseño principal de {name}"),
+    ("KEYCHAIN", ProductImage.ImageType.KEYCHAIN, 2, "Llavero", "Llavero de {name}"),
+    ("KEYCHAIN_HAND", ProductImage.ImageType.KEYCHAIN_HAND, 3, "Llavero en mano", "Llavero de {name} en mano"),
+    ("KEYCHAIN_USED", ProductImage.ImageType.KEYCHAIN_USED, 4, "Llavero en uso", "Llavero de {name} en uso"),
+    ("KEYCHAIN_DIMENSION", ProductImage.ImageType.KEYCHAIN_DIMENSION, 5, "Dimensiones", "Medidas del llavero de {name}"),
 ]
 
 
