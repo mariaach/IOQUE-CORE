@@ -4,10 +4,11 @@ import json
 from datetime import timedelta
 from unittest import mock
 
+from django.contrib.auth import get_user_model
 from django.test import override_settings
 from django.utils import timezone
 from rest_framework import status
-from rest_framework.test import APITestCase
+from rest_framework.test import APIClient, APITestCase
 
 from apps.catalog.categories.models import Category, CategoryTranslation
 from apps.catalog.products.models import Product, ProductTranslation
@@ -62,6 +63,31 @@ class FakeProvider:
 
     def reverse_payment(self, transaction):
         pass
+
+
+class OrderCreateWithAdminSessionTests(APITestCase):
+    """El checkout debe funcionar aunque el navegador tenga sesión de admin.
+
+    Con SessionAuthentication, DRF exige CSRF en los POST autenticados y el
+    frontend público no envía token CSRF. El pedido debe crearse igualmente.
+    """
+
+    def setUp(self):
+        self.client = APIClient(enforce_csrf_checks=True)
+        get_user_model().objects.create_user(
+            username="admin-test", password="test-pass-123"
+        )
+        self.client.login(username="admin-test", password="test-pass-123")
+
+    def test_authenticated_session_can_create_order_without_csrf_token(self):
+        product = make_product()
+        resp = self.client.post(
+            "/api/orders/",
+            {"items": [{"product_id": product.id, "quantity": 1}]},
+            format="json",
+        )
+        self.assertEqual(resp.status_code, status.HTTP_201_CREATED)
+        self.assertTrue(Order.objects.filter(order_number=resp.data["order_number"]).exists())
 
 
 class OrderCreateTests(APITestCase):

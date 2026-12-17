@@ -39,6 +39,10 @@ def _get_order_for_request(request, order_number: str) -> Order:
 
 
 class OrderViewSet(viewsets.GenericViewSet):
+    # Checkout público: no usar SessionAuthentication aquí. Si el navegador
+    # tiene una sesión de admin iniciada, DRF aplicaría la validación CSRF a
+    # estos POST y rompería la creación del pedido para el propio personal.
+    authentication_classes = []
     permission_classes = [AllowAny]
     queryset = Order.objects.all()
     lookup_field = "order_number"
