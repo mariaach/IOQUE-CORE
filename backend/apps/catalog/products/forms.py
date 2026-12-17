@@ -19,7 +19,7 @@ class ProductImageForm(forms.ModelForm):
 
     class Meta:
         model = ProductImage
-        fields = ["image", "type", "sort_order"]
+        fields = ["image", "type", "sort_order", "alt_text", "caption"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

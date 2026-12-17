@@ -40,7 +40,8 @@ class Command(BaseCommand):
     help = (
         "Re-sube las imágenes de productos existentes desde /Recursos a R2 "
         "cuando el contenido difiere del objeto en storage, y regenera los "
-        "thumbnails. Corrige imágenes desactualizadas respecto a los fuentes."
+        "thumbnails. Corrige imágenes desactualizadas respecto a los fuentes. "
+        "Omite los productos que ya usan la galería estandarizada de 6 imágenes."
     )
 
     def add_arguments(self, parser):
@@ -121,12 +122,22 @@ class Command(BaseCommand):
         errors = []
 
         for product in queryset.iterator():
+            source_types = {
+                img_type for img_type, _ in SOURCE_DIRS.get(product.category_id, [])
+            }
+            # No pisar la galería estandarizada (REAL/KEYCHAIN/KEYCHAIN_*)
+            # gestionada por import_standardized_images.
+            if product.images.exclude(type__in=source_types).exists():
+                continue
+
             es = product.translations.filter(language="es").first()
             slug = es.slug if es else None
             candidates = source_files.get(slug, []) if slug else []
 
             cache_cleared = False
             for img in product.images.all():
+                if img.type not in source_types:
+                    continue
                 if only_type and img.type != only_type:
                     continue
                 match = next((c for c in candidates if c["type"] == img.type), None)

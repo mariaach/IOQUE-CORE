@@ -91,6 +91,10 @@ class ProductImage(models.Model):
     class ImageType(models.TextChoices):
         REAL = "REAL", "Real"
         KEYCHAIN = "KEYCHAIN", "Llavero"
+        KEYCHAIN_HAND = "KEYCHAIN_HAND", "Llavero en mano"
+        KEYCHAIN_USED = "KEYCHAIN_USED", "Llavero en uso"
+        KEYCHAIN_DIMENSION = "KEYCHAIN_DIMENSION", "Dimensiones"
+        KEYCHAIN_REAL = "KEYCHAIN_REAL", "Llavero real"
         DETAIL = "DETAIL", "Detalle"
         PACKAGE = "PACKAGE", "Empaque"
 
@@ -117,11 +121,21 @@ class ProductImage(models.Model):
         options={"quality": 90},
     )
     type = models.CharField(
-        max_length=10,
+        max_length=25,
         choices=ImageType.choices,
         verbose_name="tipo",
     )
     sort_order = models.PositiveIntegerField(default=0, verbose_name="orden")
+    alt_text = models.CharField(
+        max_length=255,
+        blank=True,
+        verbose_name="texto alternativo",
+    )
+    caption = models.CharField(
+        max_length=255,
+        blank=True,
+        verbose_name="descripción",
+    )
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="creado")
 
     class Meta:

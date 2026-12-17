@@ -53,6 +53,46 @@ docker compose exec django python manage.py createsuperuser
 docker compose exec django python manage.py import_products
 ```
 
+### 6. Galería estandarizada (6 imágenes por producto)
+
+Colocar las carpetas por raza en `/Recursos/img-standardized/<Raza>/` con los
+archivos `N-img-<Raza>-<rol>.<ext>` (`real`, `keychain`, `keychain-hand`,
+`keychain-used`, `keychain-dimension`, `keychain-real`). El comando normaliza
+el orden por rol, hace upsert de las 6 filas `ProductImage`, sube los archivos a
+R2 y regenera `thumbnail`/`medium`:
+
+```bash
+# Ver plan sin tocar BD ni R2
+docker compose exec django python manage.py import_standardized_images --dry-run
+
+# Sincronizar todos los productos con carpeta estandarizada (idempotente)
+docker compose exec django python manage.py import_standardized_images
+
+# Probar un solo producto
+docker compose exec django python manage.py import_standardized_images --sku KEY-000078
+```
+
+Las migraciones de `catalog_categories`, `catalog_products`, `contact`, `orders`
+y `payments` están versionadas en el repositorio, por lo que `makemigrations`
+en el arranque no genera migraciones nuevas ni cambia dependencias entre apps.
+Tras desplegar el código, las migraciones nuevas (`catalog_products.0002`)
+se aplican automáticamente al iniciar el contenedor.
+
+### 7. Videos del story-grid
+
+Colocar los videos en `/Recursos/videos/` y subirlos a R2 bajo el prefijo
+`videos/` (los prefijos numéricos se normalizan, p. ej. `9-akita-inu.mp4` →
+`videos/akita-inu.mp4`). El comando es idempotente y omite los archivos que ya
+coinciden en R2:
+
+```bash
+docker compose exec django python manage.py upload_videos --dry-run
+docker compose exec django python manage.py upload_videos
+```
+
+El índice (`/`) inyecta las URLs públicas de R2 (`story_videos`) en las tres
+tarjetas del `story-grid` (`backend/config/urls.py`).
+
 ## Acceso
 
 | Servicio | URL |

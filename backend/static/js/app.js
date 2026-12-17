@@ -1,27 +1,27 @@
   const stories = {
-    hachiko: {
-      title: 'Hachiko',
-      breed: 'Akita Inu',
-      subtitle: 'La lealtad no entiende de tiempo',
+    akita_inu: {
+      title: 'Akita Inu',
+      breed: 'Lealtad eterna',
+      subtitle: 'El guardián noble de Japón',
       bg: 'linear-gradient(135deg, #c6a15b, #5c3a1e)',
       icon: 'fa-solid fa-star',
-      fullStory: 'Hachiko nació en 1923 en la prefectura de Akita, Japón. Fue adoptado por el profesor Hidesaburo Ueno, quien viajaba diariamente a la estación de Shibuya. Cada mañana, Hachiko acompañaba a su dueño a la estación y regresaba cada tarde para esperarlo.\n\nEl 21 de mayo de 1925, el profesor Ueno sufrió una hemorragia cerebral en la universidad y nunca regresó a casa. Pero Hachiko siguió yendo a la estación cada día, a la misma hora, esperando el regreso de su amigo.\n\nDurante nueve años, nueve meses y quince días, Hachiko esperó. Los comerciantes locales lo alimentaban y cuidaban. Su historia trascendió fronteras, convirtiéndose en un símbolo mundial de lealtad incondicional.\n\nHoy, una estatua de bronce de Hachiko lo espera para siempre en la estación de Shibuya, y su historia nos recuerda que el verdadero amor no entiende de despedidas.'
+      fullStory: 'El Akita Inu es una de las razas más antiguas de Japón, originaria de la prefectura de Akita, en la isla de Honshu. Durante siglos fue criado como perro de caza mayor y guardián del hogar, y su silueta poderosa y pelaje denso le permitieron resistir los inviernos fríos de la montaña.\n\nSu nombre significa literalmente "perro de Akita". Reconocido patrimonio natural de Japón, el Akita es símbolo de buena suerte y prosperidad, y su carácter combina una gran dignidad con una profunda lealtad hacia su familia.\n\nLa leyenda de Hachiko, el Akita que esperó a su dueño durante casi diez años en la estación de Shibuya, dio a conocer la raza al mundo entero. Hoy el Akita Inu representa la fidelidad que no entiende de tiempo ni de despedidas.\n\nEn IOQUE honramos esa nobleza con un llavero hecho a mano: cada puntada busca capturar la mirada serena y el corazón leal del Akita Inu.'
     },
-    balto: {
-      title: 'Balto',
-      breed: 'Husky',
-      subtitle: 'Un héroe de cuatro patas',
-      bg: 'linear-gradient(135deg, #5a7a8a, #2a4a5a)',
-      icon: 'fa-solid fa-snowflake',
-      fullStory: 'En el invierno de 1925, la ciudad de Nome, Alaska, fue azotada por un brote de difteria. El único suero capaz de salvar a los niños estaba en Anchorage, a más de 1,000 kilómetros de distancia. La única forma de llevarlo era mediante un relevo de trineos tirados por perros.\n\nBalto, un husky siberiano de aspecto tosco pero corazón indomable, lideró el equipo de Gunnar Kaasen en la etapa final del trayecto. En medio de una tormenta de nieve con vientos de más de 80 km/h y temperaturas de -50°C, Balto guió al equipo a través de la oscuridad y el hielo.\n\nCuando finalmente llegaron a Nome, el suero había llegado a tiempo. Balto se convirtió en un héroe nacional, pero su verdadera grandeza no estaba en la fama, sino en la determinación de no rendirse nunca, incluso cuando todo parecía perdido.'
+    bulldog_ingles: {
+      title: 'Bulldog Inglés',
+      breed: 'Perseverancia',
+      subtitle: 'Fuerza serena con alma noble',
+      bg: 'linear-gradient(135deg, #8b7355, #4a3a2a)',
+      icon: 'fa-solid fa-shield-heart',
+      fullStory: 'El Bulldog Inglés tiene sus raíces en la Inglaterra medieval, donde se desarrolló a partir de antiguos mastines y perros de presa. Con el tiempo, su robustez y su carácter decidido lo hicieron inconfundible: cuerpo compacto, hocico corto y una mirada que mezcla ternura y firmeza.\n\nEn el siglo XIX su función cambió por completo y los criadores ingleses seleccionaron ejemplares cada vez más tranquilos y compañeros. Nació así el bulldog moderno: un perro afectuoso, paciente y profundamente leal, famoso por su obstinación tranquila y su valentía sin estridencias.\n\nSu imagen se convirtió en emblema de tenacidad y buen humor. Detrás de su apariencia fuerte hay un compañero dulce que disfruta de la calma, de los niños y de la vida en familia.\n\nEn IOQUE celebramos esa perseverancia con un llavero trabajado a mano, donde cada detalle resalta su expresión única y su espíritu inquebrantable.'
     },
-    laika: {
-      title: 'Laika',
-      breed: 'Pastor Ruso',
-      subtitle: 'La primera viajera espacial',
-      bg: 'linear-gradient(135deg, #2e3440, #1a1e28)',
-      icon: 'fa-solid fa-rocket',
-      fullStory: 'Laika era una perra callejera recogida de las calles de Moscú. Pequeña, de mirada dulce, mestiza de pastor ruso. Nadie imaginaba que esta perrita tranquila se convertiría en la primera criatura terrestre en viajar al espacio exterior.\n\nEl 3 de noviembre de 1957, a bordo del Sputnik 2, Laika despegó hacia el cosmos. Su entrenamiento la preparó para soportar las fuerzas G y el confinamiento extremo. En sus primeros días en órbita, los sensores mostraron que Laika estaba tranquila, comiendo su comida especial.\n\nAunque su viaje no tuvo regreso, Laika abrió el camino para la exploración espacial humana. Su legado vive en cada estrella que miramos, recordándonos que los seres más humildes pueden lograr las hazañas más extraordinarias.'
+    cane_corso: {
+      title: 'Cane Corso',
+      breed: 'Protección',
+      subtitle: 'El mastín italiano de mirada antigua',
+      bg: 'linear-gradient(135deg, #4a4038, #1f1b17)',
+      icon: 'fa-solid fa-shield-halved',
+      fullStory: 'El Cane Corso desciende del antiguo moloso romano, el perro de guerra y guardián que acompañó a las legiones por el Mediterráneo. Con los siglos echó raíces en el sur de Italia, donde los campesinos lo criaron como protector del ganado, la casa y la familia.\n\nCasi desapareció a comienzos del siglo XX, pero un grupo de criadores italianos recuperó la raza a partir de los pocos ejemplares que quedaban en las zonas rurales. Hoy el Cane Corso es reconocido por su presencia imponente, su inteligencia y su equilibrio entre fuerza y serenidad.\n\nA pesar de su tamaño y su instinto de protección, es un perro muy unido a su familia: observador, tranquilo en casa y siempre atento a quienes quiere. Su mirada profunda parece guardar la memoria de siglos de lealtad.\n\nEn IOQUE rendimos homenaje a esa nobleza protectora con un llavero hecho a mano, inspirado en la fuerza y la dignidad del Cane Corso.'
     }
   };
 
@@ -884,12 +884,18 @@
     }, 5000);
   }
 
-  function openStory(id) {
+  function openStory(id, card) {
     const s = stories[id];
     if (!s) return;
     const modal = document.getElementById('story-modal');
     const content = document.getElementById('story-content');
+    const videoUrl = (card && card.dataset && card.dataset.video) || '';
     const paras = s.fullStory.split('\n\n').map(p => '<p>' + p + '</p>').join('');
+    const videoHtml = videoUrl
+      ? '<div class="modal-video-wrap">'
+        + '<video class="modal-story-video" controls playsinline preload="metadata" src="' + escapeAttr(videoUrl) + '"></video>'
+        + '</div>'
+      : '';
     content.innerHTML =
       '<div class="modal-header" style="background:' + s.bg + ';">'
       + '<div class="modal-header-overlay"></div>'
@@ -900,6 +906,7 @@
       + '</div>'
       + '<div class="modal-header-qr"><i class="fa-solid fa-qrcode"></i></div>'
       + '</div>'
+      + videoHtml
       + '<div class="modal-body">'
       + '<p class="modal-italics">"' + s.subtitle + '"</p>'
       + '<div class="modal-body-divider"></div>'
@@ -914,7 +921,10 @@
   }
 
   function closeStory() {
-    document.getElementById('story-modal').classList.remove('active');
+    const modal = document.getElementById('story-modal');
+    const video = modal.querySelector('video');
+    if (video) video.pause();
+    modal.classList.remove('active');
     document.body.style.overflow = '';
   }
 

@@ -179,7 +179,15 @@ def get_products_from_db(conn):
                pt_es.slug as slug_es,
                pi.type as img_type,
                pi.sort_order,
-               pi.image
+               pi.image,
+               EXISTS(
+                   SELECT 1 FROM catalog_products_productimage pi2
+                   WHERE pi2.product_id = p.id
+                     AND pi2.type IN (
+                         'KEYCHAIN_HAND', 'KEYCHAIN_USED',
+                         'KEYCHAIN_DIMENSION', 'KEYCHAIN_REAL'
+                     )
+               ) AS has_standardized_gallery
         FROM catalog_products_product p
         JOIN catalog_products_producttranslation pt_es ON pt_es.product_id = p.id AND pt_es.language = 'es'
         LEFT JOIN catalog_products_productimage pi ON pi.product_id = p.id
@@ -229,15 +237,24 @@ def main():
     errors = 0
 
     for row in products:
-        product_id, sku, name_es, slug_es, img_type, sort_order, image_path = row
+        (
+            product_id, sku, name_es, slug_es, img_type, sort_order,
+            image_path, has_standardized_gallery,
+        ) = row
 
         if not img_type or not image_path:
             continue
 
+        # La galería estandarizada de 6 imágenes se gestiona con:
+        #   python manage.py import_standardized_images
+        # Este script solo debe mantener los productos con imágenes antiguas.
+        if has_standardized_gallery:
+            skipped += 1
+            continue
+
         local_dir = type_dirs.get(img_type)
         if not local_dir:
-            print(f"  WARN: {sku} - {name_es} [{img_type}] no hay directorio configurado para tipo '{img_type}'")
-            errors += 1
+            skipped += 1
             continue
 
         ext = Path(image_path).suffix.lower() or ".jpg"

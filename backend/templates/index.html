@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="stylesheet" href="/static/whatsapp-widget/widget.css">
-  <link rel="stylesheet" href="/static/css/style.css?v=25">
+  <link rel="stylesheet" href="/static/css/style.css?v=28">
 </head>
 <body>
 
@@ -279,35 +279,41 @@
       </p>
     </div>
     <div class="story-grid">
-      <div class="story-card reveal" style="transition-delay:0.05s" onclick="openStory('hachiko')">
+      <div class="story-card reveal" style="transition-delay:0.05s" data-video="{{ story_videos.akita_inu }}" onclick="openStory('akita_inu', this)">
         <div class="story-card-inner">
-          <img src="" alt="Hachiko" class="story-img" onerror="this.style.display='none'" style="background:linear-gradient(135deg, #c6a15b, #5c3a1e);">
+          <video class="story-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true">
+            <source src="{{ story_videos.akita_inu }}" type="video/mp4">
+          </video>
           <div class="story-gradient"></div>
           <div class="story-label">
-            <span class="story-breed">Akita Inu</span>
-            <h3 class="story-name">Hachiko</h3>
+            <span class="story-breed">Lealtad eterna</span>
+            <h3 class="story-name">Akita Inu</h3>
           </div>
           <div class="story-play"><i class="fa-solid fa-play"></i></div>
         </div>
       </div>
-      <div class="story-card reveal" style="transition-delay:0.1s" onclick="openStory('balto')">
+      <div class="story-card reveal" style="transition-delay:0.1s" data-video="{{ story_videos.bulldog_ingles }}" onclick="openStory('bulldog_ingles', this)">
         <div class="story-card-inner">
-          <img src="" alt="Balto" class="story-img" onerror="this.style.display='none'" style="background:linear-gradient(135deg, #5a7a8a, #2a4a5a);">
+          <video class="story-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true">
+            <source src="{{ story_videos.bulldog_ingles }}" type="video/mp4">
+          </video>
           <div class="story-gradient"></div>
           <div class="story-label">
-            <span class="story-breed">Husky</span>
-            <h3 class="story-name">Balto</h3>
+            <span class="story-breed">Perseverancia</span>
+            <h3 class="story-name">Bulldog Inglés</h3>
           </div>
           <div class="story-play"><i class="fa-solid fa-play"></i></div>
         </div>
       </div>
-      <div class="story-card reveal" style="transition-delay:0.15s" onclick="openStory('laika')">
+      <div class="story-card reveal" style="transition-delay:0.15s" data-video="{{ story_videos.cane_corso }}" onclick="openStory('cane_corso', this)">
         <div class="story-card-inner">
-          <img src="" alt="Laika" class="story-img" onerror="this.style.display='none'" style="background:linear-gradient(135deg, #2e3440, #1a1e28);">
+          <video class="story-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true">
+            <source src="{{ story_videos.cane_corso }}" type="video/mp4">
+          </video>
           <div class="story-gradient"></div>
           <div class="story-label">
-            <span class="story-breed">Pastor Ruso</span>
-            <h3 class="story-name">Laika</h3>
+            <span class="story-breed">Protección</span>
+            <h3 class="story-name">Cane Corso</h3>
           </div>
           <div class="story-play"><i class="fa-solid fa-play"></i></div>
         </div>
@@ -649,7 +655,7 @@
     <div class="lightbox-thumbnails"></div>
   </div>
 </div>
-<script src="/static/js/app.js?v=26"></script>
+<script src="/static/js/app.js?v=27"></script>
 <script type="module" src="/static/whatsapp-widget/widget.js"></script>
 </body>
 </html>

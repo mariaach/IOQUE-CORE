@@ -54,7 +54,7 @@ class ProductImageInline(admin.TabularInline):
     form = ProductImageForm
     formset = ProductImageFormSet
     extra = 1
-    fields = ["image", "type", "sort_order", "image_preview"]
+    fields = ["image", "type", "sort_order", "alt_text", "caption", "image_preview"]
     readonly_fields = ["image_preview"]
 
     def image_preview(self, obj: ProductImage) -> str:

@@ -11,7 +11,10 @@ class ProductImageSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ProductImage
-        fields = ["id", "url", "thumbnail", "medium", "alt", "type", "sort_order"]
+        fields = [
+            "id", "url", "thumbnail", "medium", "alt", "caption",
+            "type", "sort_order",
+        ]
 
     def get_thumbnail(self, obj: ProductImage) -> str | None:
         try:
@@ -34,6 +37,8 @@ class ProductImageSerializer(serializers.ModelSerializer):
             return None
 
     def get_alt(self, obj: ProductImage) -> str:
+        if (obj.alt_text or "").strip():
+            return obj.alt_text.strip()
         product_name = ""
         for trans in obj.product.translations.all():
             if trans.language == self.context.get("language", "es"):
@@ -41,8 +46,7 @@ class ProductImageSerializer(serializers.ModelSerializer):
                 break
         if not product_name:
             product_name = obj.product.sku
-        type_labels = {"REAL": "Real", "KEYCHAIN": "Llavero", "DETAIL": "Detalle", "PACKAGE": "Empaque"}
-        return f"{product_name} - {type_labels.get(obj.type, obj.type)}"
+        return f"{product_name} - {obj.get_type_display()}"
 
 
 class ProductTranslationSerializer(serializers.ModelSerializer):
